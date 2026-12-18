@@ -33,11 +33,13 @@
       <section id="game" hidden>
         <div class="dots" id="dots" aria-hidden="true"></div>
         <figure id="fig">
-          <img id="img" alt="" />
+          <img id="img" alt="" title="Tap to view full screen" />
+          <span class="zoom" aria-hidden="true">⤢</span>
           <span class="tag" id="tag"></span>
           <figcaption class="verdict" id="verdict" aria-live="polite">
             <b id="vTitle"></b>
             <span id="vNote"></span>
+            <span class="crowd" id="vCrowd" hidden></span>
           </figcaption>
         </figure>
         <p class="q" id="q">Real photo or AI-generated?</p>
@@ -52,9 +54,12 @@
         <div class="big" id="score"></div>
         <p class="rank" id="rank"></p>
         <p class="sub" id="summary"></p>
-        <p class="sub" id="compare" hidden></p>
         <pre id="share"></pre>
         <button class="primary" id="bShare">Share result</button>
+        <div class="crowdbox">
+          <p id="compare" hidden></p>
+          <div class="dist" id="dist" hidden aria-label="How everyone scored today"></div>
+        </div>
         <div class="tiles">
           <div><b id="sStreak">0</b><span>day streak</span></div>
           <div><b id="sBest">0</b><span>best streak</span></div>
@@ -78,8 +83,14 @@
         <li>You see right away whether you were right, and what gives it away.</li>
         <li>Share your score and come back tomorrow to keep your streak.</li>
       </ol>
-      <p class="muted">Keys: <kbd>R</kbd> or <kbd>←</kbd> for Real, <kbd>A</kbd> or <kbd>→</kbd> for AI, <kbd>Enter</kbd> for next.</p>
+      <p class="muted">Tap an image to see it full screen. Keys: <kbd>R</kbd> or <kbd>←</kbd> for Real, <kbd>A</kbd> or <kbd>→</kbd> for AI, <kbd>Enter</kbd> for next.</p>
       <form method="dialog"><button class="primary">Play</button></form>
+    </dialog>
+
+    <dialog id="viewer" class="viewer" aria-label="Full-screen image">
+      <img id="vImg" alt="" />
+      <p class="vcap" id="vCap" hidden></p>
+      <span class="close" aria-hidden="true">✕</span>
     </dialog>
 
     <dialog id="about">

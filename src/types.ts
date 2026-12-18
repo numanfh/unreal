@@ -1,6 +1,8 @@
 export interface PuzzleImage {
   /** Public path or absolute URL of the image. */
   src: string;
+  /** Optional larger version for the full-screen view. Falls back to src. */
+  full?: string;
   /** true = AI-generated, false = real photo. */
   ai: boolean;
   /** Shown after the guess: what gives it away / where the photo comes from. */
@@ -28,6 +30,8 @@ export interface Round {
   current: number;
   practice: boolean;
   recorded: boolean;
+  /** True once the result reached the stats backend. */
+  submitted?: boolean;
 }
 
 export interface Streak {
