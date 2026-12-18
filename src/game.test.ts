@@ -103,5 +103,11 @@ describe('stats', () => {
     expect(calls[0][0]).toBe('https://x.supabase.co/rest/v1/rpc/submit_result');
     expect(JSON.parse(String(calls[0][1].body))).toEqual({ p_day: '2026-12-18', p_player: 'id', p_score: 7, p_picks: [true] });
     expect(await p.get('2026-12-18')).toEqual({ players: 12, distribution: [1, 2], aiShare: [0.5] });
+    expect(calls[0][1].headers).toEqual({ apikey: 'key', 'Content-Type': 'application/json' });
+
+    // Legacy JWT anon keys also go in the Authorization header.
+    calls.length = 0;
+    await supabaseStats('https://x.supabase.co', 'eyJabc', fake).get('2026-12-18');
+    expect((calls[0][1].headers as Record<string, string>).Authorization).toBe('Bearer eyJabc');
   });
 });

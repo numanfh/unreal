@@ -183,7 +183,9 @@ function renderComparison(points: number) {
   box.textContent =
     pct != null
       ? `You did better than ${pct}% of ${dayStats.players.toLocaleString('en-US')} players today.`
-      : `You're one of the first ${dayStats.players} player${dayStats.players === 1 ? '' : 's'} today. Check back later to see how you compare.`;
+      : dayStats.players <= 1
+        ? "You're the first player today. Check back later to see how you compare."
+        : `You're one of the first ${dayStats.players} players today. Check back later to see how you compare.`;
   chart.hidden = dayStats.players < MIN_PLAYERS;
   if (chart.hidden) return;
   const max = Math.max(1, ...dayStats.distribution);
