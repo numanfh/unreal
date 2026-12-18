@@ -35,10 +35,14 @@ export const noStats: StatsProvider = {
 };
 
 export function supabaseStats(url: string, anonKey: string, fetchImpl: typeof fetch = fetch): StatsProvider {
+  // New-style keys (sb_publishable_...) are not JWTs and must only go in the apikey header;
+  // sending them as a Bearer token makes Supabase reject the request. Legacy anon keys (JWTs) need both.
+  const headers: Record<string, string> = { apikey: anonKey, 'Content-Type': 'application/json' };
+  if (anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${anonKey}`;
   const rpc = async (fn: string, body: unknown) => {
     const res = await fetchImpl(`${url.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
       method: 'POST',
-      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`${fn}: HTTP ${res.status}`);
