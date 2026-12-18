@@ -58,20 +58,32 @@ src/
   date.ts       local-day helpers and puzzle numbering
   puzzle.ts     loads today's puzzle
   storage.ts    localStorage (progress, history, streak, anonymous player id)
-  stats.ts      StatsProvider interface for global stats ("better than 72% of players")
+  stats.ts      global stats: StatsProvider interface + Supabase implementation
   types.ts
 ```
 
-### Adding a backend
+### Global stats (Supabase)
 
-`src/stats.ts` defines a `StatsProvider` with `submit(result)` and `get(date)`. The UI already submits each finished
-round and shows "You did better than X% of players today" as soon as `get` returns data (with at least 20 players).
-Plugging in Supabase means implementing that interface and exporting it as `stats`; nothing else changes.
+After each guess players see what everyone else picked ("86% of players said AI"), and at the end
+"You did better than X% of N players today" with a score chart. Numbers appear once at least 10 players
+finished the day. Without Supabase configured the game simply shows none of this.
+
+Setup, once:
+
+1. Create a free project on [supabase.com](https://supabase.com).
+2. Open the SQL editor, paste `supabase/migrations/001_results.sql` and run it.
+3. In Vercel, add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+   (Supabase: Project Settings > API) and redeploy.
+
+The anon key is public by design. The table itself is locked (row level security, no grants); the browser can only
+call two functions: `submit_result` (one result per player and day, only for today) and `day_stats` (aggregates).
+The game talks to the backend only through `StatsProvider` in `src/stats.ts`.
 
 ## Known limits
 
-- Answers are in the puzzle JSON, so a determined player can look them up. Moving the answers behind the backend
-  (check each guess server-side) fixes that once the backend exists.
+- Answers are in the puzzle JSON, so a determined player can look them up, and the server can't verify a submitted
+  score. Checking each guess server-side fixes both; worth doing once there is traffic.
+- The anonymous player id lives in localStorage, so clearing it lets someone submit again.
 - The current images are 256 px placeholders from the prototype. Production images should be at least 1080 px.
 
 ## Credits

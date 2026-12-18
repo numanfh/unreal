@@ -4,7 +4,7 @@ import {
   advance, guess, isAnswered, liveStreak, mistakes, newRound, rank, score, shareText, updateStreak,
 } from './game';
 import { loadPuzzle, preload } from './puzzle';
-import { percentileBeaten, stats } from './stats';
+import { crowdLine, MIN_PLAYERS, percentileBeaten, stats, type DayStats } from './stats';
 import { storage } from './storage';
 import type { Puzzle, Round } from './types';
 
@@ -16,6 +16,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 let puzzle: Puzzle;
 let round: Round;
 let num = 1;
+let dayStats: DayStats | null = null;
 
 async function boot() {
   const today = dayKey(new Date());
@@ -35,6 +36,7 @@ async function boot() {
   const saved = storage.round();
   round = saved && saved.date === puzzle.date && !saved.practice ? saved : newRound(puzzle);
   $('status').hidden = true;
+  refreshStats().then(() => round.current < round.order.length && render());
 
   if (!localStorage.getItem('unreal.seenHelp')) {
     localStorage.setItem('unreal.seenHelp', '1');
@@ -72,6 +74,9 @@ function render() {
     const ok = round.answers[round.current];
     $('vTitle').textContent = `${ok ? 'Correct.' : 'Wrong.'} ${img.ai ? 'It’s AI.' : 'It’s real.'}`;
     $('vNote').textContent = img.note + (img.credit ? ` Photo: ${img.credit}.` : '');
+    const crowd = crowdLine(dayStats, round.order[round.current]);
+    $('vCrowd').textContent = crowd ?? '';
+    $('vCrowd').hidden = !crowd;
     const tag = $('tag');
     tag.textContent = img.ai ? 'AI' : 'REAL';
     tag.style.background = img.ai ? 'var(--ai)' : 'var(--real)';
@@ -111,9 +116,6 @@ function renderEnd() {
     storage.saveStreak(updateStreak(storage.streak(), round.date));
     round.recorded = true;
     save();
-    stats
-      .submit({ date: round.date, playerId: storage.playerId(), score: points, answers: round.answers })
-      .catch(console.error);
   }
 
   $('game').hidden = true;
@@ -139,20 +141,58 @@ function renderEnd() {
   $('review').innerHTML = round.order
     .map((idx, k) => {
       const im = puzzle.images[idx];
-      return `<div><img src="${im.src}" alt="" loading="lazy"><s style="background:${im.ai ? 'var(--ai)' : 'var(--real)'}">${im.ai ? 'AI' : 'Real'}${round.answers[k] ? '' : ' ✗'}</s></div>`;
+      return `<button class="thumb" data-k="${k}" aria-label="View image ${k + 1} full screen"><img src="${im.src}" alt="" loading="lazy"><s style="background:${im.ai ? 'var(--ai)' : 'var(--real)'}">${im.ai ? 'AI' : 'Real'}${round.answers[k] ? '' : ' ✗'}</s></button>`;
     })
     .join('');
 
   tickCountdown();
-  if (!round.practice) showComparison(points);
+  renderComparison(points);
+  if (!round.practice) submitAndCompare(points);
 }
 
-async function showComparison(points: number) {
-  const day = await stats.get(round.date).catch(() => null);
-  const pct = day && percentileBeaten(day, points);
-  if (pct == null) return;
-  $('compare').hidden = false;
-  $('compare').textContent = `You did better than ${pct}% of players today.`;
+/** Send the result once (retried on the next visit if offline), then show fresh numbers. */
+async function submitAndCompare(points: number) {
+  if (!round.submitted) {
+    const picks: boolean[] = [];
+    round.order.forEach((idx, k) => (picks[idx] = round.picks[k]));
+    try {
+      await stats.submit({ date: round.date, playerId: storage.playerId(), score: points, picks });
+      round.submitted = true;
+      save();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  await refreshStats();
+  renderComparison(points);
+}
+
+async function refreshStats() {
+  dayStats = (await stats.get(puzzle.date).catch(() => null)) ?? dayStats;
+}
+
+function renderComparison(points: number) {
+  const box = $('compare');
+  const chart = $('dist');
+  if (!dayStats || round.practice) {
+    box.hidden = chart.hidden = true;
+    return;
+  }
+  const pct = percentileBeaten(dayStats, points);
+  box.hidden = false;
+  box.textContent =
+    pct != null
+      ? `You did better than ${pct}% of ${dayStats.players.toLocaleString('en-US')} players today.`
+      : `You're one of the first ${dayStats.players} player${dayStats.players === 1 ? '' : 's'} today. Check back later to see how you compare.`;
+  chart.hidden = dayStats.players < MIN_PLAYERS;
+  if (chart.hidden) return;
+  const max = Math.max(1, ...dayStats.distribution);
+  chart.innerHTML = dayStats.distribution
+    .map((n, s) => {
+      const h = Math.max(4, Math.round((n / max) * 100));
+      return `<div class="${s === points ? 'you' : ''}" title="${n} player${n === 1 ? '' : 's'} scored ${s}"><i style="height:${h}%"></i><span>${s}</span></div>`;
+    })
+    .join('');
 }
 
 let countdownTimer: number | undefined;
@@ -195,6 +235,36 @@ function renderCredits() {
     }),
   );
 }
+
+/** Full-screen view. During play only the image is shown, after the reveal also the answer. */
+function openViewer(k: number) {
+  const idx = round.order[k];
+  const im = puzzle.images[idx];
+  const revealed = round.answers.length > k;
+  const big = $<HTMLImageElement>('vImg');
+  big.src = im.full ?? im.src;
+  big.alt = `Image ${k + 1} of ${round.order.length}`;
+  const cap = $('vCap');
+  cap.hidden = !revealed;
+  if (revealed) {
+    const crowd = crowdLine(dayStats, idx);
+    cap.innerHTML = '';
+    const b = document.createElement('b');
+    b.textContent = im.ai ? 'AI-generated' : 'Real photo';
+    b.className = im.ai ? 'c-ai' : 'c-real';
+    const p = document.createElement('span');
+    p.textContent = [im.note, im.credit && `Photo: ${im.credit}.`, crowd && `${crowd}.`].filter(Boolean).join(' ');
+    cap.append(b, p);
+  }
+  $<HTMLDialogElement>('viewer').showModal();
+}
+
+$('img').addEventListener('click', () => openViewer(round.current));
+$('review').addEventListener('click', (e) => {
+  const t = (e.target as HTMLElement).closest<HTMLElement>('.thumb');
+  if (t) openViewer(Number(t.dataset.k));
+});
+$('viewer').addEventListener('click', () => $<HTMLDialogElement>('viewer').close());
 
 $('bReal').addEventListener('click', () => onGuess(false));
 $('bAi').addEventListener('click', () => onGuess(true));

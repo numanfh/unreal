@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, formatCountdown, puzzleNumber } from './date';
 import { advance, guess, isAnswered, liveStreak, mistakes, newRound, rank, score, shareText, updateStreak } from './game';
 import { pickDate } from './puzzle';
-import { percentileBeaten } from './stats';
+import { crowdLine, percentileBeaten, supabaseStats } from './stats';
 import type { Puzzle } from './types';
 
 const puzzle: Puzzle = {
@@ -78,7 +78,30 @@ describe('dates', () => {
 describe('stats', () => {
   it('computes the share of players beaten', () => {
     const distribution = [0, 0, 0, 0, 0, 10, 10, 10, 10, 5, 5];
-    expect(percentileBeaten({ players: 50, distribution }, 7)).toBe(40);
-    expect(percentileBeaten({ players: 5, distribution }, 7)).toBeNull();
+    expect(percentileBeaten({ players: 50, distribution, aiShare: [] }, 7)).toBe(40);
+    expect(percentileBeaten({ players: 5, distribution, aiShare: [] }, 7)).toBeNull();
+  });
+
+  it('describes what the crowd picked per image', () => {
+    const s = { players: 50, distribution: [], aiShare: [0.86, 0.3, 0.5] };
+    expect(crowdLine(s, 0)).toBe('86% of players said AI');
+    expect(crowdLine(s, 1)).toBe('70% of players said real');
+    expect(crowdLine(s, 2)).toBe('50% of players said AI');
+    expect(crowdLine({ ...s, players: 3 }, 0)).toBeNull();
+    expect(crowdLine(null, 0)).toBeNull();
+  });
+
+  it('talks to Supabase RPC endpoints', async () => {
+    const calls: [string, RequestInit][] = [];
+    const fake = (async (url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      const body = url.endsWith('day_stats') ? '{"players":12,"distribution":[1,2],"ai_share":[0.5]}' : '';
+      return new Response(body, { status: 200 });
+    }) as unknown as typeof fetch;
+    const p = supabaseStats('https://x.supabase.co/', 'key', fake);
+    await p.submit({ date: '2026-12-18', playerId: 'id', score: 7, picks: [true] });
+    expect(calls[0][0]).toBe('https://x.supabase.co/rest/v1/rpc/submit_result');
+    expect(JSON.parse(String(calls[0][1].body))).toEqual({ p_day: '2026-12-18', p_player: 'id', p_score: 7, p_picks: [true] });
+    expect(await p.get('2026-12-18')).toEqual({ players: 12, distribution: [1, 2], aiShare: [0.5] });
   });
 });
