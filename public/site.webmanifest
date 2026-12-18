@@ -1,0 +1,10 @@
+{
+  "name": "Unreal",
+  "short_name": "Unreal",
+  "description": "Real photo or AI? A daily game.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111013",
+  "theme_color": "#111013",
+  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}

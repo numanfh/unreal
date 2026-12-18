@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Unreal · Real photo or AI? A daily game</title>
+    <meta name="description" content="Ten images a day. Real photo or AI-generated? Find out instantly, keep your streak and share your score." />
+    <meta name="theme-color" content="#111013" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Unreal" />
+    <meta property="og:title" content="Unreal · Real photo or AI?" />
+    <meta property="og:description" content="Ten images a day. Can you still tell what's real?" />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Unreal</h1>
+      <div class="meta" id="meta"></div>
+      <button class="icon" id="bHelp" aria-label="How to play" title="How to play">?</button>
+    </header>
+
+    <main>
+      <p class="status" id="status" role="status">Loading today's images…</p>
+
+      <section id="game" hidden>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <figure id="fig">
+          <img id="img" alt="" />
+          <span class="tag" id="tag"></span>
+          <figcaption class="verdict" id="verdict" aria-live="polite">
+            <b id="vTitle"></b>
+            <span id="vNote"></span>
+          </figcaption>
+        </figure>
+        <p class="q" id="q">Real photo or AI-generated?</p>
+        <div class="btns" id="pick">
+          <button class="real" id="bReal">Real<kbd>R</kbd></button>
+          <button class="ai" id="bAi">AI<kbd>A</kbd></button>
+        </div>
+        <button class="primary" id="bNext" hidden>Next<kbd>Enter</kbd></button>
+      </section>
+
+      <section id="end" hidden>
+        <div class="big" id="score"></div>
+        <p class="rank" id="rank"></p>
+        <p class="sub" id="summary"></p>
+        <p class="sub" id="compare" hidden></p>
+        <pre id="share"></pre>
+        <button class="primary" id="bShare">Share result</button>
+        <div class="tiles">
+          <div><b id="sStreak">0</b><span>day streak</span></div>
+          <div><b id="sBest">0</b><span>best streak</span></div>
+          <div><b id="sAvg">–</b><span>your average</span></div>
+        </div>
+        <div class="review" id="review"></div>
+        <button class="ghost" id="bPractice">Practice again (doesn't count)</button>
+        <p class="note" id="next"></p>
+      </section>
+    </main>
+
+    <footer>
+      <button class="link" id="bAbout">About &amp; image credits</button>
+    </footer>
+
+    <dialog id="help">
+      <h2>How to play</h2>
+      <ol>
+        <li>Every day you get the same 10 images as everyone else.</li>
+        <li>For each one, decide: <b class="c-real">Real</b> photo or <b class="c-ai">AI</b>-generated?</li>
+        <li>You see right away whether you were right, and what gives it away.</li>
+        <li>Share your score and come back tomorrow to keep your streak.</li>
+      </ol>
+      <p class="muted">Keys: <kbd>R</kbd> or <kbd>←</kbd> for Real, <kbd>A</kbd> or <kbd>→</kbd> for AI, <kbd>Enter</kbd> for next.</p>
+      <form method="dialog"><button class="primary">Play</button></form>
+    </dialog>
+
+    <dialog id="about">
+      <h2>About Unreal</h2>
+      <p>A daily game about telling real photos from AI-generated ones. New images every day at midnight, your local time.</p>
+      <h3>Today's real photos</h3>
+      <ul id="credits"></ul>
+      <p class="muted">AI images were generated for this game. Your results are stored only in this browser.</p>
+      <form method="dialog"><button class="primary">Close</button></form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

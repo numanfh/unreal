@@ -1,0 +1,27 @@
+{
+  "name": "unreal",
+  "version": "0.1.0",
+  "description": "Unreal: a daily game. Real photo or AI?",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && vite build",
+    "preview": "vite preview",
+    "check": "tsc && node scripts/validate-puzzles.mjs",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/numanfh/unreal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/numanfh/unreal/issues"
+  },
+  "homepage": "https://github.com/numanfh/unreal#readme",
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}
