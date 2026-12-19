@@ -9,6 +9,8 @@ export interface PuzzleImage {
   note: string;
   /** Attribution for real photos (license, author). */
   credit?: string;
+  /** Link to the source page with the license (required for CC BY photos). */
+  creditUrl?: string;
 }
 
 export interface Puzzle {

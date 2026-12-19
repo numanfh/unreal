@@ -186,6 +186,7 @@ dialog ol, dialog ul { padding-left: 20px; margin: 0; }
 dialog li { margin: 4px 0; }
 dialog form { margin-top: 18px; }
 .muted { color: var(--mute); font-size: 14px; }
+dialog a { color: inherit; }
 .c-real { color: var(--real); }
 .c-ai { color: var(--ai); }
 
