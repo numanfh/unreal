@@ -66,3 +66,6 @@ revoke all on function public.submit_result(date, uuid, smallint, boolean[]) fro
 revoke all on function public.day_stats(date) from public;
 grant execute on function public.submit_result(date, uuid, smallint, boolean[]) to anon, authenticated;
 grant execute on function public.day_stats(date) to anon, authenticated;
+
+-- Make the API pick up the new functions right away (otherwise calls can return 404 for a while).
+notify pgrst, 'reload schema';
