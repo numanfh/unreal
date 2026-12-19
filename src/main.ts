@@ -232,7 +232,16 @@ function renderCredits() {
   ul.replaceChildren(
     ...real.map((i) => {
       const li = document.createElement('li');
-      li.textContent = i.credit!;
+      if (i.creditUrl) {
+        const a = document.createElement('a');
+        a.href = i.creditUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = i.credit!;
+        li.append(a);
+      } else {
+        li.textContent = i.credit!;
+      }
       return li;
     }),
   );

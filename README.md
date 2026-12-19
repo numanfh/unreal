@@ -42,7 +42,8 @@ public/img/2026-12-19/01.jpg ...   # its 10 images
 Rules, checked by `npm run build` (`scripts/validate-puzzles.mjs`):
 
 - exactly 10 images, 5 real and 5 AI, in the order they are played
-- every real photo has a `credit`
+- every real photo has a `credit` (author + license); add `creditUrl` with the source page for CC BY photos
+- all 10 images should have the same size and compression (1024×1024 JPEG), otherwise sharpness gives the answer away
 - file names must not reveal the answer (use `01.jpg` … `10.jpg`)
 - the date must be listed in `index.json`
 
@@ -84,7 +85,6 @@ The game talks to the backend only through `StatsProvider` in `src/stats.ts`.
 - Answers are in the puzzle JSON, so a determined player can look them up, and the server can't verify a submitted
   score. Checking each guess server-side fixes both; worth doing once there is traffic.
 - The anonymous player id lives in localStorage, so clearing it lets someone submit again.
-- The current images are 256 px placeholders from the prototype. Production images should be at least 1080 px.
 
 ## Credits
 
