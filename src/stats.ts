@@ -39,8 +39,10 @@ export function supabaseStats(url: string, anonKey: string, fetchImpl: typeof fe
   // sending them as a Bearer token makes Supabase reject the request. Legacy anon keys (JWTs) need both.
   const headers: Record<string, string> = { apikey: anonKey, 'Content-Type': 'application/json' };
   if (anonKey.startsWith('eyJ')) headers.Authorization = `Bearer ${anonKey}`;
+  // Accept the project URL with or without the "/rest/v1" API path that Supabase shows in some places.
+  const base = url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
   const rpc = async (fn: string, body: unknown) => {
-    const res = await fetchImpl(`${url.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
+    const res = await fetchImpl(`${base}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
